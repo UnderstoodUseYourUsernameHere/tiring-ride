@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://buvkvvwdcweee" path="res://scripts/window_view.gd" id="1_eyvho"]
 [ext_resource type="Script" uid="uid://gtuncunaj4gs" path="res://scripts/sky_backdrop.gd" id="2_pr6c6"]
+[ext_resource type="Script" uid="uid://byvxhncxf4mh6" path="res://scripts/mountain_manager.gd" id="3_bxp7m"]
 
 [node name="WindowView" type="Node2D" unique_id=566877399]
 script = ExtResource("1_eyvho")
@@ -10,3 +11,6 @@ script = ExtResource("1_eyvho")
 
 [node name="SkyBackdrop" type="Node2D" parent="WorldViewport" unique_id=2040072256]
 script = ExtResource("2_pr6c6")
+
+[node name="MountainManager" type="Node2D" parent="WorldViewport" unique_id=1082904088]
+script = ExtResource("3_bxp7m")
