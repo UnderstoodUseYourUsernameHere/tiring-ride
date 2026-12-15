@@ -31,11 +31,11 @@ func setup(idx: int, count: int, seed_val: int) -> void:
 	noise.fractal_gain = 0.52
 	noise.frequency = lerpf(0.0012, 0.0035, depth_ratio)
 	
-	base_y = lerpf(360.0, 620.0, depth_ratio)
-	amplitude = lerpf(210.0, 85.0, depth_ratio)
+	base_y = lerpf(425.0, 545.0, depth_ratio)
+	amplitude = lerpf(105.0, 42.0, depth_ratio)
 	
-	parallax_speed_mult = lerpf(0.04, 3.8, pow(depth_ratio, 2.1))
-	ridge_roughness = lerpf(0.7, 1.35, depth_ratio)
+	parallax_speed_mult = lerpf(0.025, 1.25, pow(depth_ratio, 2.1))
+	ridge_roughness = lerpf(0.75, 1.05, depth_ratio)
 
 func _process(delta: float) -> void:
 	scroll_offset += TransitState.current_speed * parallax_speed_mult * delta
@@ -59,10 +59,11 @@ func _draw() -> void:
 		poly_pts.append(Vector2(x, y))
 		x += SAMPLE_STEP
 	
+	poly_pts.append(Vector2(MAX_X, get_elevation_at_screen_x(MAX_X)))
 	poly_pts.append(Vector2(MAX_X, BOTTOM_Y))
 	poly_pts.append(Vector2(MIN_X, BOTTOM_Y))
 	
-	var fog_factor: float = clampf((1.0 - depth_ratio) * (0.65 + TransitState.fog_density * 0.45), 0.08, 0.94)
+	var fog_factor: float = clampf((1.0 - depth_ratio) * (0.72 + TransitState.fog_density * 0.32), 0.12, 0.92)
 	var layer_color: Color = TransitState.FOREGROUND_ROCK_COLOR.lerp(TransitState.SKY_HORIZON_COLOR, fog_factor)
 	
 	var blue_haze_tint := Color(0.28, 0.36, 0.45)
@@ -71,9 +72,9 @@ func _draw() -> void:
 	
 	draw_colored_polygon(poly_pts, layer_color)
 	
-	var mist_top_y: float = base_y - amplitude * 0.15
-	var mist_bottom_y: float = base_y + amplitude * 0.75
-	var mist_alpha: float = clampf((1.0 - depth_ratio * 0.6) * TransitState.fog_density * 0.42, 0.0, 0.55)
+	var mist_top_y: float = base_y - amplitude * 0.05
+	var mist_bottom_y: float = base_y + amplitude * 1.2
+	var mist_alpha: float = clampf((1.0 - depth_ratio * 0.6) * TransitState.fog_density * 0.23, 0.0, 0.34)
 	var mist_top_col := Color(TransitState.SKY_HORIZON_COLOR.r, TransitState.SKY_HORIZON_COLOR.g, TransitState.SKY_HORIZON_COLOR.b, 0.0)
 	var mist_bot_col := Color(TransitState.SKY_HORIZON_COLOR.r, TransitState.SKY_HORIZON_COLOR.g, TransitState.SKY_HORIZON_COLOR.b, mist_alpha)
 	

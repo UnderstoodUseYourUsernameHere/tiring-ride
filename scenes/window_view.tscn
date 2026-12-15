@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://gtuncunaj4gs" path="res://scripts/sky_backdrop.gd" id="2_pr6c6"]
 [ext_resource type="Script" uid="uid://byvxhncxf4mh6" path="res://scripts/mountain_manager.gd" id="3_bxp7m"]
 [ext_resource type="Shader" uid="uid://cnig3tvdph7x0" path="res://shaders/fog_glass.gdshader" id="4_lss3t"]
+[ext_resource type="Script" uid="uid://ds501t6q6w5hk" path="res://scripts/roadside.gd" id="4_vekmb"]
 [ext_resource type="Script" uid="uid://bpikkbnvo45fv" path="res://scripts/window_frame.gd" id="5_se51i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
@@ -22,6 +23,9 @@ script = ExtResource("2_pr6c6")
 
 [node name="MountainManager" type="Node2D" parent="WorldViewport" unique_id=1082904088]
 script = ExtResource("3_bxp7m")
+
+[node name="Roadside" type="Node2D" parent="WorldViewport" unique_id=1823474259]
+script = ExtResource("4_vekmb")
 
 [node name="GlassShaderRect" type="ColorRect" parent="." unique_id=1350200973]
 material = SubResource("ShaderMaterial_pspmk")
