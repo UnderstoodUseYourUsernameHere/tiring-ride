@@ -35,7 +35,7 @@ void fragment() {
 	float mist_pattern = fbm(mist_uv);
 	
 	float vertical_mask = smoothstep(0.15, 0.75, UV.y);
-	float rolling_mist = mist_pattern * vertical_mask * fog_density * 0.28;
+	float rolling_mist = mist_pattern * vertical_mask * fog_density * 0.18;
 	
 	vec2 centered = UV * 2.0 - 1.0;
 	float edge_dist = max(abs(centered.x) * 0.92, abs(centered.y));

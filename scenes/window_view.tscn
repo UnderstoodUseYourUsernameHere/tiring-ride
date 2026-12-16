@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://cnig3tvdph7x0" path="res://shaders/fog_glass.gdshader" id="4_lss3t"]
 [ext_resource type="Script" uid="uid://ds501t6q6w5hk" path="res://scripts/roadside.gd" id="4_vekmb"]
 [ext_resource type="Script" uid="uid://bpikkbnvo45fv" path="res://scripts/window_frame.gd" id="5_se51i"]
+[ext_resource type="Script" uid="uid://ka01t2kinm68" path="res://scripts/window_etching.gd" id="7_cp2b2"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
@@ -36,6 +37,9 @@ material = SubResource("ShaderMaterial_pspmk")
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
+
+[node name="WindowEtching" type="Node2D" parent="." unique_id=1429702481]
+script = ExtResource("7_cp2b2")
 
 [node name="WindowFrame" type="Node2D" parent="." unique_id=1833288709]
 script = ExtResource("5_se51i")
