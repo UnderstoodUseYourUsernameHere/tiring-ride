@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://buvkvvwdcweee" path="res://scripts/window_view.gd" id="1_eyvho"]
 [ext_resource type="Script" uid="uid://gtuncunaj4gs" path="res://scripts/sky_backdrop.gd" id="2_pr6c6"]
 [ext_resource type="Script" uid="uid://byvxhncxf4mh6" path="res://scripts/mountain_manager.gd" id="3_bxp7m"]
+[ext_resource type="Script" uid="uid://dhl6in8q0wc6l" path="res://scripts/starfield.gd" id="3_tthr0"]
 [ext_resource type="Shader" uid="uid://cnig3tvdph7x0" path="res://shaders/fog_glass.gdshader" id="4_lss3t"]
 [ext_resource type="Script" uid="uid://ds501t6q6w5hk" path="res://scripts/roadside.gd" id="4_vekmb"]
 [ext_resource type="Script" uid="uid://bpikkbnvo45fv" path="res://scripts/window_frame.gd" id="5_se51i"]
@@ -20,6 +21,9 @@ script = ExtResource("1_eyvho")
 
 [node name="SkyBackdrop" type="Node2D" parent="WorldViewport" unique_id=2040072256]
 script = ExtResource("2_pr6c6")
+
+[node name="Starfield" type="Node2D" parent="WorldViewport" unique_id=280892818]
+script = ExtResource("3_tthr0")
 
 [node name="MountainManager" type="Node2D" parent="WorldViewport" unique_id=1082904088]
 script = ExtResource("3_bxp7m")
