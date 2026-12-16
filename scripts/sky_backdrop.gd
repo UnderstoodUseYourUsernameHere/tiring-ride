@@ -10,12 +10,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var dusk_factor: float = clampf(1.0 - (TransitState.time_of_night * 4.0), 0.0, 1.0)
 	var fog: float = TransitState.fog_density
-	var zenith_col: Color = TransitState.SKY_ZENITH_COLOR.lerp(Color(0.14, 0.12, 0.22), dusk_factor)
-	var mid_col: Color = Color(0.18, 0.23, 0.31).lerp(Color(0.32, 0.24, 0.35), dusk_factor)
-	mid_col = mid_col.lerp(TransitState.SKY_HORIZON_COLOR, fog * 0.35)
-	
-	var horizon_col: Color = TransitState.SKY_HORIZON_COLOR.lerp(Color(0.55, 0.48, 0.52), dusk_factor * 0.5)
-	horizon_col = horizon_col.lerp(Color(0.48, 0.56, 0.64), fog * 0.4)
+	var zenith_col: Color = TransitState.SKY_ZENITH_COLOR.lerp(Color(0.09, 0.12, 0.17), dusk_factor)
+	var mid_col: Color = Color(0.16, 0.21, 0.28).lerp(TransitState.SKY_HORIZON_COLOR, fog * 0.42)
+	var horizon_col: Color = TransitState.SKY_HORIZON_COLOR.lerp(Color(0.46, 0.54, 0.62), fog * 0.35)
 	
 	var rect_top := Rect2(ORIGIN_OFFSET, Vector2(VIEW_WIDTH, VIEW_HEIGHT * 0.45))
 	var rect_bottom := Rect2(ORIGIN_OFFSET + Vector2(0.0, VIEW_HEIGHT * 0.45), Vector2(VIEW_WIDTH, VIEW_HEIGHT * 0.55))

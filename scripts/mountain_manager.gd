@@ -1,6 +1,6 @@
 extends Node2D
 
-@export var layer_count: int = 6
+@export var layer_count: int = 4
 @export var world_seed: int = 144059
 
 var layers: Array[MountainLayer] = []

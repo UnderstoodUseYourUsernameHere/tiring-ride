@@ -10,13 +10,12 @@ func _process(delta: float) -> void:
 	sway_time += delta * (1.2 + TransitState.current_speed * 0.04)
 	wind_scroll_accum += delta * (TransitState.current_speed * 0.05 + TransitState.wind_intensity)
 	
-	var suspension_bob_y: float = sin(sway_time * 1.7) * 3.5 + cos(sway_time * 4.3) * 1.2
-	var grade_offset_y: float = TransitState.road_grade_degrees * 6.0
+	var micro_road_hum: float = sin(sway_time * 3.2) * 0.35
+	var grade_offset_y: float = TransitState.road_grade_degrees * 6.8
 	var pivot := Vector2(640.0, 360.0)
-	var target_rot: float = deg_to_rad(-TransitState.road_grade_degrees * 0.85 + sin(sway_time * 0.9) * 0.25)
+	var target_rot: float = deg_to_rad(-TransitState.road_grade_degrees * 1.45)
 	
-	world_viewport.position = Vector2(0.0, suspension_bob_y + grade_offset_y)
-	world_viewport.transform = Transform2D(target_rot, pivot + Vector2(0.0, suspension_bob_y + grade_offset_y)) * Transform2D(0.0, -pivot)
+	world_viewport.transform = Transform2D(target_rot, pivot + Vector2(0.0, micro_road_hum + grade_offset_y)) * Transform2D(0.0, -pivot)
 	
 	var mat := glass_shader_rect.material as ShaderMaterial
 	if mat:
