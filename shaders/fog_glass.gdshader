@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform float fog_density : hint_range(0.0, 1.0) = 0.65;
 uniform float wind_scroll = 0.0;
 uniform vec4 haze_color : source_color = vec4(0.38, 0.46, 0.54, 1.0);
+uniform float drowsiness : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -43,8 +44,9 @@ void fragment() {
 	
 	float reflection = smoothstep(0.03, 0.0, abs((UV.x * 0.65 + UV.y * 0.35) - 0.52)) * 0.025;
 	
-	vec3 final_rgb = haze_color.rgb + vec3(reflection);
-	float final_alpha = clamp(rolling_mist + condensation + reflection, 0.0, 0.75);
+	float lid_close = smoothstep(0.35, 1.0, abs(centered.y) * 1.15) * drowsiness * 0.82;
+	vec3 final_rgb = mix(haze_color.rgb + vec3(reflection), vec3(0.02, 0.03, 0.05), lid_close);
+	float final_alpha = clamp(rolling_mist + condensation + reflection + lid_close, 0.0, 0.88);
 	
 	COLOR = vec4(final_rgb, final_alpha);
 }

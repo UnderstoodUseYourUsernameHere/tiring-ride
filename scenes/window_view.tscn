@@ -8,12 +8,14 @@
 [ext_resource type="Script" uid="uid://ds501t6q6w5hk" path="res://scripts/roadside.gd" id="4_vekmb"]
 [ext_resource type="Script" uid="uid://bpikkbnvo45fv" path="res://scripts/window_frame.gd" id="5_se51i"]
 [ext_resource type="Script" uid="uid://ka01t2kinm68" path="res://scripts/window_etching.gd" id="7_cp2b2"]
+[ext_resource type="Script" uid="uid://f1amrf3vrm2s" path="res://scripts/route_director.gd" id="9_llv3p"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
 shader_parameter/fog_density = 0.65
 shader_parameter/wind_scroll = 0.0
 shader_parameter/haze_color = Color(0.38, 0.46, 0.54, 1)
+shader_parameter/drowsiness = 0.0
 
 [node name="WindowView" type="Node2D" unique_id=566877399]
 script = ExtResource("1_eyvho")
@@ -43,3 +45,6 @@ script = ExtResource("7_cp2b2")
 
 [node name="WindowFrame" type="Node2D" parent="." unique_id=1833288709]
 script = ExtResource("5_se51i")
+
+[node name="RouteDirector" type="Node" parent="." unique_id=429889525]
+script = ExtResource("9_llv3p")

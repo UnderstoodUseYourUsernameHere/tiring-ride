@@ -7,7 +7,7 @@ const POST_SPACING: float = 235.0
 var travel_px: float = 0.0
 
 func _process(delta: float) -> void:
-	travel_px += TransitState.current_speed * 12.0 * delta
+	travel_px += TransitState.current_speed * 20.0 * delta
 	queue_redraw()
 
 func  _draw() -> void:

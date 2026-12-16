@@ -25,18 +25,123 @@ var fog_density: float = 0.65
 var target_fog_density: float = 0.65
 var time_of_night: float = 0.15
 var wind_intensity: float = 0.2
+var engine_heat: float = 15.0
+var overheated: bool = false
+var engine_strain: float = 0.0
+var vent_open: bool = false
+var brake_held: bool = false
+
+var course_bearing: float = 100.0
+var focus: float = 100.0
+var fog_clear_timer: float = 0.0
+
+var pomegranates_whole: int = 2
+var arils_left: int = 0
+var next_waystation_km: float = 250.0
+
+var upcoming_forecast: String = ""
+var status_banner: String = ""
+var status_banner_timer: float = 0.0
+var trip_complete: bool = false
+
 
 func _process(delta: float) -> void:
-	road_grade_degrees = lerpf(road_grade_degrees, target_grade_degrees, delta * 0.4)
-	fog_density = lerpf(fog_density, target_fog_density, delta * 0.3)
+	if status_banner_timer > 0.0:
+		status_banner_timer = maxf(0.0, status_banner_timer - delta)
+	if fog_clear_timer > 0.0:
+		fog_clear_timer = maxf(0.0, fog_clear_timer - delta)
 	
-	var gear_base_speeds: Array[float] = [0.0, 12.0, 22.0, 32.0, 44.0]
-	var grade_penalty: float = road_grade_degrees * 1.4
-	target_speed = clampf(gear_base_speeds[current_gear] - grade_penalty, 4.0, 55.0)
-	current_speed = lerpf(current_speed, target_speed, delta * 0.8)
+	road_grade_degrees = lerpf(road_grade_degrees, target_grade_degrees, delta * 0.55)
+	var effective_fog: float = target_fog_density - (0.22 if fog_clear_timer > 0.0 else 0.0)
+	fog_density = lerpf(fog_density, clampf(effective_fog, 0.20, 0.95), delta * 0.4)
 	
-	distance_km += (current_speed * 15.0 / 1000.0) * delta
-	time_of_night = clampf(distance_km / TARGET_DISTANCE_KM, 0.0, 1.0)
+	var gear_base_speeds: Array[float] = [0.0, 11.0, 21.0, 33.0, 46.0]
+	var raw_speed: float = gear_base_speeds[current_gear]
+	var heat_rate: float = -6.0
+	var target_strain: float = 0.0
+	
+	if road_grade_degrees > 2.5:
+		var climb: float = (road_grade_degrees - 2.5) / 6.0
+		match current_gear:
+			1:
+				raw_speed -= 1.5 * climb
+				heat_rate = -8.0
+			2:
+				raw_speed -= 4.0 * climb
+				heat_rate = -2.0
+			3:
+				raw_speed -= 19.0 * climb
+				heat_rate = 10.0 * climb
+				target_strain = 0.45 * climb
+			4:
+				raw_speed -= 37.0 * climb
+				heat_rate = 22.0 * climb
+				target_strain = 1.0 * climb
+	
+	elif road_grade_degrees < -2.5:
+		var drop: float = (-road_grade_degrees - 2.5) / 5.0
+		match current_gear:
+			1:
+				raw_speed += 3.0 * drop
+				heat_rate = -6.0
+			2:
+				raw_speed += 4.5 * drop
+				heat_rate = -4.0
+			3:
+				raw_speed += 8.0 * drop
+				heat_rate = 4.0 * drop
+				target_strain = 0.25 * drop
+			4:
+				raw_speed += 12.5 * drop
+				heat_rate = 16.0 * drop
+				target_strain = 0.85 * drop
+	
+	else:
+		raw_speed -= road_grade_degrees * 1.2
+		heat_rate = -5.5 if current_gear <= 3 else -2.0
+	
+	if vent_open:
+		raw_speed *= 0.90
+		heat_rate -= 13.0
+	if brake_held:
+		if raw_speed > 20.0:
+			heat_rate += 3.0
+		raw_speed *= 0.35
+		target_strain *= 0.3
+	if overheated:
+		raw_speed *= 0.40
+		target_strain = maxf(target_strain, 0.6)
+	if focus < 35.0:
+		raw_speed *= lerpf(0.72, 1.0, focus / 35.0)
+	
+	target_speed = clampf(raw_speed, 4.0, 62.0)
+	current_speed = lerpf(current_speed, target_speed, delta * 1.2)
+	engine_strain = lerpf(engine_strain, clampf(target_strain, 0.0, 1.0), delta * 4.0)
+	engine_heat = clampf(engine_heat + heat_rate * delta, 0.0, 100.0)
+	if not overheated and engine_heat >= 100.0:
+		overheated = true
+		post_banner("ENGINE OVERHEATED - SHIFT TO G1/G2 & OPEN VENTS [V]")
+	elif overheated and engine_heat <= 60.0:
+		overheated = false
+		post_banner("ENGINE NO LONGER OVERHEATING AND COOLED DOWN")
+	
+	if not trip_complete:
+		var drift_rate: float = 0.75 + fog_density * 1.35
+		course_bearing = maxf(0.0, course_bearing - drift_rate * delta)
+		var hypnosis_rate: float = 0.80 + (0.65 if current_phase == Phase.CALM_CRUISE else 0.35) * fog_density
+		focus = maxf(0.0, focus - hypnosis_rate * delta)
+		var route_efficiency: float = lerpf(0.38, 1.0, course_bearing / 100.0)
+		distance_km = minf(TARGET_DISTANCE_KM, distance_km + (current_speed * 38.0 / 1000.0) * route_efficiency * delta)
+		time_of_night = clampf(distance_km / TARGET_DISTANCE_KM, 0.0, 1.0)
+		
+		if distance_km >= next_waystation_km and next_waystation_km < TARGET_DISTANCE_KM:
+			pomegranates_whole += 1
+			next_waystation_km += 250.0
+			post_banner("PASSED THE WAYSTATION ----- ONE(1) MORE POMEGRANATE ADDED")
+		
+		if distance_km >= TARGET_DISTANCE_KM:
+			trip_complete = true
+			post_banner("1,000 KM COMPLETE, ARRIVEEEEEDDDDDD!", 15.0)
 
 func set_phase(new_phase: Phase) -> void:
 	if current_phase == new_phase:
@@ -59,3 +164,45 @@ func shift_gear(delta_gear: int) -> void:
 		current_gear = next_gear
 		gear_changed.emit(current_gear)
 		
+
+func set_gear(new_gear: int) -> void:
+	var clamped := clampi(new_gear, 1, 4)
+	if clamped != current_gear:
+		current_gear = clamped
+		gear_changed.emit(current_gear)
+
+func post_banner(msg: String, duration: float = 4.0) -> void:
+	status_banner = msg
+	status_banner_timer = duration
+
+func crack_pomegranate() -> void:
+	if arils_left > 0:
+		post_banner("FINISH CURRENT SEEDS FIRST [E]")
+		return
+	if pomegranates_whole <= 0:
+		post_banner("NO POMEGRANATES LEFT UNTIL NEXT WAYSTATION")
+		return
+	pomegranates_whole -= 1
+	arils_left = 5
+	post_banner("POMEGRANATE CRACKED WITH 5 SEEDS READY [E]")
+
+func eat_aril() -> void:
+	if arils_left <= 0:
+		if pomegranates_whole > 0:
+			crack_pomegranate()
+		else:
+			post_banner("NO SEEDS REMAIING")
+		return
+	arils_left -= 1
+	focus = minf(100.0, focus + 38.0)
+	post_banner("ATE POMEGRANATE SEED -> RESTORED YOUR FOCUS.... THEYRE BETTER WHEN THEYRE COLD BTW")
+
+func apply_navigation_fix(chart_index: int) -> void:
+	course_bearing = 100.0
+	if chart_index == 0:
+		distance_km = minf(TARGET_DISTANCE_KM, distance_km + 25.0)
+		post_banner("YOUVE GOTTEN BACK YOUR BEARINGS TOWARDS THE ISLES AND FOUND YOURSELF A 25KM SHORTCUT")
+	else:
+		fog_clear_timer = 20.0
+		focus = minf(100.0, focus + 20.0)
+		post_banner("YOUVE GOTTEN BACK YOUR BEARINGS TOWARDS THE QUEEN'S CROWN, THE FOGS ALSO THINNED")
