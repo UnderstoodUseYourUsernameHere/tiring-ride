@@ -18,6 +18,11 @@ var feedback: String = "CLICK TWO POMEGRANATE STARS TO ETCH A ROUTE"
 var feedback_seconds: float = 0.0
 
 func _process(delta: float) -> void:
+	for i in range(completed_charts.size()):
+		if completed_charts[i] and not starfield.is_chart_cooling(i):
+			completed_charts[i] = false
+			drawn_edges[i].clear()
+	
 	feedback_seconds = maxf(0.0, feedback_seconds - delta)
 	queue_redraw()
 
@@ -30,10 +35,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		
 		elif event.keycode == KEY_R:
-			drawn_edges = [{}, {}]
-			completed_charts = [false, false]
-			selected_star = -1
-			_set_feedback("WINDOW CLEARED")
+			if not completed_charts[active_chart]:
+				drawn_edges[active_chart].clear()
+			selected_star = 1
+			_set_feedback("UNFINISHED LINES CLEARED")
 			get_viewport().set_input_as_handled()
 	
 	if event is InputEventMouseButton:
@@ -42,6 +47,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_click(screen_position: Vector2) -> void:
 	if not GLASS_BOUNDS.has_point(screen_position):
+		return
+	
+	if starfield.is_chart_cooling(active_chart):
+		_set_feedback("FIX ACTIVE (%ds) -> PRESS TAB FOR THE NEXT CHART" % ceili(starfield.chart_cooldowns[active_chart]))
 		return
 	
 	var nearest_index: int = -1
@@ -116,6 +125,7 @@ func _handle_click(screen_position: Vector2) -> void:
 			completed_charts[active_chart] = true
 			_set_feedback("CONSTELLATION FOUND: " + str(chart["name"]))
 			chart_completed.emit(active_chart)
+			starfield.start_cooldown(active_chart, 45.0)
 
 func _star_screen_position(chart_index: int, star_index: int) -> Vector2:
 	var world_position: Vector2 = starfield.get_star_world_position(

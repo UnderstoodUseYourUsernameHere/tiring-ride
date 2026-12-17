@@ -1,5 +1,9 @@
 extends Node2D
 
+@export var aril_star_texture: Texture2D
+@export var aril_star_size: float = 16.0
+var chart_cooldowns: Array[float] = [0.0, 0.0]
+
 const BACKGROUND_STAR_COUNT: int = 52
 const STAR_SEED: int = 99031
 
@@ -12,6 +16,9 @@ func _ready() -> void:
 	_build_background_stars()
 
 func _process(delta: float) -> void:
+	for i in range(chart_cooldowns.size()):
+		if chart_cooldowns[i] > 0.0:
+			chart_cooldowns[i] = maxf(0.0, chart_cooldowns[i] - delta)
 	queue_redraw()
 
 func _build_charts() -> void:
@@ -45,6 +52,7 @@ func _build_charts() -> void:
 				Vector2i(0, 1),
 				Vector2i(1, 2),
 				Vector2i(0, 3),
+				Vector2i(3, 1),
 				Vector2i(1, 4),
 				Vector2i(4, 2)
 			]
@@ -71,6 +79,12 @@ func get_star_world_position(chart_index: int, star_index: int) -> Vector2:
 	var points: Array = charts[chart_index]["points"]
 	return points[star_index]
 
+func is_chart_cooling(chart_index: int) -> bool:
+	return chart_cooldowns[chart_index] > 0.0
+
+func start_cooldown(chart_index: int, duration: float = 45.0) -> void:
+	chart_cooldowns[chart_index] = duration
+
 func _draw() -> void:
 	var night_visibility: float = clampf(
 		TransitState.time_of_night * 5.0 + 0.25,
@@ -88,14 +102,17 @@ func _draw() -> void:
 			Color(0.68, 0.73, 0.81, 0.30 * night_visibility)
 		)
 	
-	for chart in charts:
-		var points: Array = chart["points"]
-		
+	for chart_index in range(charts.size()):
+		var points: Array = charts[chart_index]["points"]
+		var mult: float = 0.35 if is_chart_cooling(chart_index) else 1.0
 		for point in points:
-			var center: Vector2 = point
-			_draw_aril(center, night_visibility)
+			_draw_aril(point, night_visibility * mult)
 
 func _draw_aril(center: Vector2, visibility: float) -> void:
+	if aril_star_texture != null:
+		var s := Vector2(aril_star_size, aril_star_size)
+		draw_texture_rect(aril_star_texture, Rect2(center - s * 0.5, s), false, Color(1.0, 1.0, 1.0, visibility))
+		return
 	draw_circle(
 		center, 
 		11.0,
