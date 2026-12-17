@@ -10,10 +10,11 @@
 [ext_resource type="Script" uid="uid://bpikkbnvo45fv" path="res://scripts/window_frame.gd" id="5_se51i"]
 [ext_resource type="Script" uid="uid://ka01t2kinm68" path="res://scripts/window_etching.gd" id="7_cp2b2"]
 [ext_resource type="Script" uid="uid://f1amrf3vrm2s" path="res://scripts/route_director.gd" id="9_llv3p"]
+[ext_resource type="Script" uid="uid://fir2gf3g7sr4" path="res://scripts/sill_controls.gd" id="11_4etbr"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
-shader_parameter/fog_density = 0.65
+shader_parameter/fog_density = 0.76800003648
 shader_parameter/wind_scroll = 0.0
 shader_parameter/haze_color = Color(0.38, 0.46, 0.54, 1)
 shader_parameter/drowsiness = 0.0
@@ -51,3 +52,6 @@ script = ExtResource("5_se51i")
 
 [node name="RouteDirector" type="Node" parent="." unique_id=429889525]
 script = ExtResource("9_llv3p")
+
+[node name="SillControls" type="Node2D" parent="." unique_id=629493921]
+script = ExtResource("11_4etbr")
