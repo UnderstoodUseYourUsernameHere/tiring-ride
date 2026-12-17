@@ -37,7 +37,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_R:
 			if not completed_charts[active_chart]:
 				drawn_edges[active_chart].clear()
-			selected_star = 1
+			selected_star = -1
 			_set_feedback("UNFINISHED LINES CLEARED")
 			get_viewport().set_input_as_handled()
 	

@@ -76,7 +76,7 @@ func _draw() -> void:
 	var text_col := Color(0.68, 0.74, 0.82, 0.85)
 	var crimson := Color(0.78, 0.24, 0.32)
 	
-	## Gate stuff
+	## Gear stuff
 	var rail_y: float = GEAR_BAR_RECT.get_center().y 
 	draw_string(font, Vector2(66.0, 646.0), "Gear  -  %d km/h" % roundi(TransitState.current_speed * 3.6), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, text_col)
 	draw_line(Vector2(_gear_x(1), rail_y), Vector2(_gear_x(4), rail_y), line_col, 2.0)
@@ -84,7 +84,7 @@ func _draw() -> void:
 		var gx: float = _gear_x(g)
 		draw_line(Vector2(gx, rail_y - 6.0), Vector2(gx, rail_y + 6.0), line_col, 2.0)
 		draw_string(font, Vector2(gx - 3.5, 704.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, text_col)
-		draw_circle(Vector2(_gear_x(TransitState.current_gear), rail_y), 8.0, Color(0.84, 0.88, 0.92))
+	draw_circle(Vector2(_gear_x(TransitState.current_gear), rail_y), 8.0, Color(0.84, 0.88, 0.92))
 	
 	## Vent and brake stuff
 	_draw_sill_switch(VENT_RECT, "VENT [V]", TransitState.vent_open, Color(0.42, 0.56, 0.66))
