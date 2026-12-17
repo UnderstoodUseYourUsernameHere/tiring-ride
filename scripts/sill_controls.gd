@@ -115,7 +115,7 @@ func _draw() -> void:
 		draw_circle(p_center + Vector2(0.0, 3.0), 20.0, placeholder_col)
 		draw_rect(Rect2(p_center.x - 4.0, p_center.y - 22.0, 8.0, 6.0), placeholder_col)
 	
-	draw_string(font, Vector2(POMEG_HIT_RECT.position.x + 2.0, 712.0), "%x%d [P]" % TransitState.pomegranates_whole, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, text_col)
+	draw_string(font, Vector2(POMEG_HIT_RECT.position.x + 2.0, 712.0), "x%d [P]" % TransitState.pomegranates_whole, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, text_col)
 	
 	## The loose seeds or something
 	draw_string(font, Vector2(SEEDS_HIT_RECT.position.x, 656.0), "SEEDS [E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, text_col)
