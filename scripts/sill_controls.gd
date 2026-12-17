@@ -55,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif VENT_RECT.has_point(p):
 			TransitState.vent_open = not TransitState.vent_open
-			get_viewport()
+			get_viewport().set_input_as_handled()
 		elif BRAKE_RECT.has_point(p):
 			_brake_mouse = true
 			_sync_brake()

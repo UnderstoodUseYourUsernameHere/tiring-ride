@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 	var micro_road_hum: float = sin(sway_time * 3.2) * 0.35 + strain_shudder
 	var grade_offset_y: float = TransitState.road_grade_degrees * 6.8
 	var pivot := Vector2(640.0, 360.0)
-	var target_rot: float = deg_to_rad(-TransitState.road_grade_degrees * 1.45)
+	var target_rot: float = deg_to_rad(TransitState.road_grade_degrees * 1.45)
 	
 	world_viewport.transform = Transform2D(target_rot, pivot + Vector2(0.0, micro_road_hum + grade_offset_y)) * Transform2D(0.0, -pivot)
 	
@@ -34,14 +34,18 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_SPACE:
-			route_director.skip_to_next_pass()
-		elif event.keycode >= KEY_1 and event.keycode <= KEY_4:
+		if (TransitState.trip_complete or TransitState.trip_failed) and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
+			_restart()
+		elif event.keycode == KEY_F1:
+			route_director.debug_jump_next_segment()
+		elif event.keycode == KEY_1 and event.keycode <= KEY_4:
 			TransitState.set_gear(event.keycode - KEY_0)
 		elif event.keycode == KEY_UP:
 			TransitState.shift_gear(1)
-			print("Gear: ", TransitState.current_gear)
 		elif event.keycode == KEY_DOWN:
 			TransitState.shift_gear(-1)
-			print("Gear: ", TransitState.current_gear)
-			
+
+func _restart() -> void:
+	TransitState.restart_trip()
+	route_director.reset()
+	window_etching.reset_all()
