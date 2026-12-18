@@ -94,7 +94,7 @@ func _draw_route_ribbon(font: Font, bearing_low: bool) -> void:
 		else:
 			draw_line(Vector2(x0, base_y), Vector2(x1, base_y), Color(0.42, 0.50, 0.58, 0.50), 1.5)
 	
-	for ws in [250.0, 500.0, 750.0, 100.0]:
+	for ws in [250.0, 500.0, 750.0, 1000.0]:
 		if ws >= km and ws <= km + LOOKAHEAD_KM:
 			var wx: float = r.position.x + ((ws - km) / LOOKAHEAD_KM) * r.size.x
 			var col := Color(0.88, 0.78, 0.56, 0.85) if ws == 1000.0 else Color(0.76, 0.28, 0.34, 0.75)
