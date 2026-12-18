@@ -10,6 +10,8 @@ const NIGHT_DURATION_SECONDS: float = 480.0
 const SKY_ZENITH_COLOR := Color(0.05, 0.07, 0.12)
 const SKY_HORIZON_COLOR := Color(0.38, 0.48, 0.54)
 const FOREGROUND_ROCK_COLOR := Color(0.07, 0.09, 0.13)
+const UI_FONT: Font = preload("res://assets/fonts/ATP-Pleasurize.woff2")
+
 
 var distance_km: float = 0.0
 
