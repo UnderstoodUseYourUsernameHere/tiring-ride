@@ -4,16 +4,22 @@ extends Node2D
 @export var aril_seed_texture: Texture2D
 
 const GEAR_BAR_RECT := Rect2(66.0, 654.0, 180.0, 34.0)
-const VENT_RECT := Rect2(272.0, 654.0, 92.0, 34.0)
-const BRAKE_RECT := Rect2(378.0, 654.0, 96.0, 34.0)
-const POMEG_HIT_RECT := Rect2(968.0, 634.0, 76.0, 74.0)
-const SEEDS_HIT_RECT := Rect2(1056.0, 646.0, 158.0, 52.0)
+const VENT_RECT := Rect2(272.0, 654.0, 100.0, 34.0)
+const BRAKE_RECT := Rect2(384.0, 654.0, 104.0, 34.0)
+const POMEG_HIT_RECT := Rect2(950.0, 634.0, 76.0, 74.0)
+const SEEDS_HIT_RECT := Rect2(1038.0, 644.0, 180.0, 56.0)
 
 var _brake_mouse: bool = false
 var _brake_key: bool = false
+var _dragging_gear: bool = false
+
+var _pulse_time: float = 0.0
+var _steam_accum: float = 0.0
+var _steam_puffs: Array[Dictionary] = []
+var _popups: Array[Dictionary] = []
 
 func _process(delta: float) -> void:
-	queue_redraw()
+	
 
 func _sync_brake() -> void:
 	TransitState.brake_held = _brake_mouse or _brake_key
