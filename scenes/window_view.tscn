@@ -15,7 +15,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
-shader_parameter/fog_density = 0.76800003648
+shader_parameter/fog_density = 0.6690000317775
 shader_parameter/wind_scroll = 0.0
 shader_parameter/haze_color = Color(0.38, 0.46, 0.54, 1)
 shader_parameter/drowsiness = 0.0

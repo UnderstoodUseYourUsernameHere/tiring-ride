@@ -110,7 +110,7 @@ func _draw() -> void:
 		var draw_sz: Vector2 = tex_size * scale_f
 		var modulate := Color(1.0, 1.0, 1.0, 1.0 if has_fruit else 0.28)
 		draw_texture_rect(pomegranate_texture, Rect2(p_center - draw_sz * 0.5, draw_sz), false, modulate)
-		
+	else:
 		var placeholder_col := crimson if has_fruit else Color(0.20, 0.16, 0.18)
 		draw_circle(p_center + Vector2(0.0, 3.0), 20.0, placeholder_col)
 		draw_rect(Rect2(p_center.x - 4.0, p_center.y - 22.0, 8.0, 6.0), placeholder_col)
