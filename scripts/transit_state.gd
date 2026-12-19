@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 	
 	else:
 		raw_speed -= road_grade_degrees * 1.2
-		heat_rate = -5.5 if current_gear <= 3 else -2.0
+		heat_rate = -5.5 if current_gear <= 3 else 3.2
 	
 	if vent_open:
 		raw_speed *= 0.90
@@ -140,10 +140,17 @@ func _process(delta: float) -> void:
 			post_banner("Reception of the Dawn off- Ahem, dawn broke and you ran out of fuel, sucks to suck bro", 15.0)
 			return
 		
-		var drift_rate: float = 0.75 + fog_density * 1.35
+		var heavy_fog_pull: float = 1.45 if fog_density > 0.80 else 0.0
+		var drift_rate: float = 0.35 + fog_density * 0.55 * heavy_fog_pull
 		course_bearing = maxf(0.0, course_bearing - drift_rate * delta)
 		var hypnosis_rate: float = 0.80 + (0.65 if current_phase == Phase.CALM_CRUISE else 0.35) * fog_density
 		focus = maxf(0.0, focus - hypnosis_rate * delta)
+		if focus <= 0.0:
+			focus = 22.0
+			course_bearing = maxf(0.0, course_bearing - 22.0)
+			current_speed *= 0.45
+			engine_strain = 1.0
+			post_banner("YOU DOZED OFFFFFF!!! LOSING SPEED, LOSING BEARING, LOSING MY MINDDDDD!")
 		var route_efficiency: float = lerpf(0.38, 1.0, course_bearing / 100.0)
 		distance_km = minf(TARGET_DISTANCE_KM, distance_km + (current_speed * 68.0 / 1000.0) * route_efficiency * delta)
 		time_of_night = clampf(1.0 - (night_seconds_left / NIGHT_DURATION_SECONDS), 0.0, 1.0)
@@ -216,12 +223,16 @@ func apply_navigation_fix(chart_index: int) -> void:
 func get_recommended_gear() -> int:
 	if road_grade_degrees > 2.5 or road_grade_degrees < -2.5:
 		return 2
-	return 4 if not overheated else 2
+	if overheated:
+		return 2
+	return 3 if engine_heat > 75.0 else 4
 
 func is_gear_strained(gear: int) -> bool:
 	if road_grade_degrees > 2.5 and gear >= 3:
 		return true
 	if road_grade_degrees < -2.5 and gear >= 4:
+		return true
+	if gear == 4 and engine_heat > 80.0:
 		return true
 	return false
 
