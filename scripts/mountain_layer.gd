@@ -29,41 +29,71 @@ func setup(idx: int, count: int, seed_val: int) -> void:
 
 func _build_profile(seed_val: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_val + layer_index * 7919
-	profile_points.clear()
+	rng.seed = seed_val + layer_index * 7918
 	
+	var coarse := PackedVector2Array()
 	var x: float = 0.0
-	profile_points.append(Vector2(x, base_y))
+	var start_y: float = base_y - amplitude * 0.05
+	coarse.append(Vector2(x, start_y))
 	
-	while x < tile_width - 520.0:
-		x += rng.randf_range(160.0, 380.0)
-		profile_points.append(Vector2(x, base_y))
+	while x < tile_width - 1050.0:
+		var basin_steps: int = rng.randi_range(2, 3)
+		for _b in range(basin_steps):
+			x += rng.randf_range(65.0, 135.0)
+			coarse.append(Vector2(x, base_y - amplitude * rng.randf_range(0.02, 0.11)))
 		
-		var peak_h: float = amplitude * rng.randf_range(0.48, 1.0)
+		var peak_h: float = amplitude * rng.randf_range(0.46, 1.0)
 		var summit_y: float = base_y - peak_h
-		
-		x += rng.randf_range(70.0, 145.0)
-		profile_points.append(Vector2(x, base_y - peak_h * rng.randf_range(0.28, 0.48)))
-		x += rng.randf_range(55.0, 120.0)
-		
-		profile_points.append(Vector2(x, summit_y))
-		
-		var massif_style: float = rng.randf()
-		if massif_style < 0.45:
-			x += rng.randf_range(75.0, 175.0)
-			profile_points.append(Vector2(x, summit_y + rng.randf_range(-4.0, 5.0)))
-		else:
-			x += rng.randf_range(45.0, 85.0)
-			profile_points.append(Vector2(x, summit_y + peak_h * rng.randf_range(0.18, 0.36)))
-			x += rng.randf_range(45.0, 95.0)
-			profile_points.append(Vector2(x, base_y - peak_h * rng.randf_range(0.55, 0.88)))
+		var style: int = rng.randi_range(0, 2)
 		
 		x += rng.randf_range(45.0, 95.0)
-		profile_points.append(Vector2(x, base_y - peak_h * rng.randf_range(0.18, 0.32)))
-		x += rng.randf_range(65.0, 130.0)
-		profile_points.append(Vector2(x, base_y))
+		coarse.append(Vector2(x, base_y - peak_h * rng.randf_range(0.22, 0.38)))
+		x += rng.randf_range(35.0, 80.0)
+		coarse.append(Vector2(x, base_y - peak_h * rng.randf_range(0.55, 0.76)))
+		x += rng.randf_range(30.0, 70.0)
+		coarse.append(Vector2(x, summit_y))
+		
+		if style == 0:
+			x += rng.randf_range(70.0, 165.0)
+			coarse.append(Vector2(x, summit_y + rng.randf_range(-3.0, 4.0)))
+		elif style == 1:
+			x += rng.randf_range(35.0, 70.0)
+			coarse.append(Vector2(x, summit_y + peak_h * rng.randf_range(0.16, 0.32)))
+			x += rng.randf_range(40.0, 85.0)
+			coarse.append(Vector2(x, base_y - peak_h * rng.randf_range(0.68, 0.94)))
+		else:
+			x += rng.randf_range(45.0, 90.0)
+			coarse.append(Vector2(x, summit_y + peak_h * rng.randf_range(0.10, 0.22)))
+		
+		x += rng.randf_range(28.0, 60.0)
+		coarse.append(Vector2(x, base_y - peak_h * rng.randf_range(0.32, 0.50)))
+		x += rng.randf_range(45.0, 95.0)
+		coarse.append(Vector2(x, base_y - peak_h * rng.randf_range(0.10, 0.20)))
 	
-	profile_points.append(Vector2(tile_width, base_y))
+	while x < tile_width - 140.0:
+		x = minf(x + rng.randf_range(70.0, 120.0), tile_width - 60.0)
+		coarse.append(Vector2(x, base_y - amplitude * rng.randf_range(0.03, 0.09)))
+	coarse.append(Vector2(tile_width, start_y))
+	
+	var min_seg: float = lerpf(9.0, 20.0, depth_ratio)
+	for _pass in range(3):
+		var refined := PackedVector2Array()
+		for i in range(coarse.size() - 1):
+			var p0: Vector2 = coarse[i]
+			var p1: Vector2 = coarse[i + 1]
+			refined.append(p0)
+			var dx: float = p1.x - p0.x
+			if dx > min_seg:
+				var t: float = rng.randf_range(0.38, 0.62)
+				var mx: float = lerpf(p0.x, p1.x, t)
+				var my: float = lerpf(p0.y, p1.y, t)
+				var is_mesa_cap: bool = absf(p1.y - p0.y) < 6.0 and my < base_y - amplitude * 0.35
+				var jitter: float = rng.randf_range(-2.2, 2.2) if is_mesa_cap else dx * rng.randf_range(-0.17, 0.15)
+				my = clampf(my + jitter, base_y - amplitude * 1.06, base_y + 4.0)
+				refined.append(Vector2(mx, my))
+		refined.append(coarse[coarse.size() - 1])
+		coarse = refined
+	profile_points = coarse
 
 func _process(delta: float) -> void:
 	scroll_offset += TransitState.current_speed * parallax_speed_mult * delta
