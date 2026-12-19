@@ -8,7 +8,7 @@ var layers: Array[MountainLayer] = []
 func _ready() -> void:
 	for i in range(layer_count):
 		var layer := MountainLayer.new()
-		layer.name = "MountainLayer_%d" % 1
+		layer.name = "MountainLayer_%d" % i
 		layer.setup(i, layer_count, world_seed)
 		add_child(layer)
 		layers.append(layer)

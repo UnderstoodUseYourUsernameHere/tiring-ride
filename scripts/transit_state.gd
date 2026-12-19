@@ -28,9 +28,9 @@ var target_grade_degrees: float = 0.0
 
 ## The atmosphere of the outside orsimilar
 var current_phase: Phase = Phase.CALM_CRUISE
-var fog_density: float = 0.65
-var target_fog_density: float = 0.65
-var time_of_night: float = 0.15
+var fog_density: float = 0.54
+var target_fog_density: float = 0.54
+var time_of_night: float = 0.0
 var wind_intensity: float = 0.2
 var engine_heat: float = 15.0
 var overheated: bool = false
@@ -160,16 +160,8 @@ func _process(delta: float) -> void:
 func set_phase(new_phase: Phase) -> void:
 	if current_phase == new_phase:
 		return
-	
-	current_phase = new_phase
-	if current_phase == Phase.HIGH_ALERT:
-		target_fog_density = 0.88
-		target_grade_degrees = 6.5
-		wind_intensity = 0.85
-	else:
-		target_fog_density = 0.62
-		target_grade_degrees = 0.0
-		wind_intensity = 0.2
+	current_phase == new_phase
+	wind_intensity = 0.85 if current_phase == Phase.HIGH_ALERT else 0.2
 	alert_state_changed.emit(current_phase == Phase.HIGH_ALERT)
 
 func shift_gear(delta_gear: int) -> void:
@@ -248,8 +240,9 @@ func restart_trip() -> void:
 	target_speed = 28.0
 	road_grade_degrees = 0.0
 	target_grade_degrees = 0.0
+	time_of_night = 0.0
 	engine_heat = 15.0
-	last_heat_rate = 15.0
+	last_heat_rate = 0.0
 	overheated = false
 	engine_strain = 0.0
 	vent_open = false
