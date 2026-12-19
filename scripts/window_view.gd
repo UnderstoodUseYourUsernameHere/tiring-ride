@@ -9,6 +9,7 @@ var sway_time: float = 0.0
 var wind_scroll_accum: float = 0.0
 
 func _ready() -> void:
+	TransitState.drive_started = true
 	window_etching.chart_completed.connect(_on_chart_completed)
 
 func _on_chart_completed(chart_index: int) -> void:

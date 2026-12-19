@@ -18,6 +18,7 @@ var distance_km: float = 0.0
 var night_seconds_left: float = NIGHT_DURATION_SECONDS
 var last_heat_rate: float = 0.0
 var trip_failed: bool = false
+var drive_started: bool = false
 
 ## Cabin interior stuff
 var current_speed: float = 28.0
@@ -53,6 +54,9 @@ var trip_complete: bool = false
 
 
 func _process(delta: float) -> void:
+	if not drive_started:
+		return
+	
 	if status_banner_timer > 0.0:
 		status_banner_timer = maxf(0.0, status_banner_timer - delta)
 	if fog_clear_timer > 0.0:
