@@ -8,6 +8,8 @@ const VENT_RECT := Rect2(272.0, 654.0, 100.0, 34.0)
 const BRAKE_RECT := Rect2(384.0, 654.0, 104.0, 34.0)
 const POMEG_HIT_RECT := Rect2(950.0, 634.0, 76.0, 74.0)
 const SEEDS_HIT_RECT := Rect2(1038.0, 644.0, 180.0, 56.0)
+const AUTO_RECT := Rect2(726.0, 654.0, 88.0, 30.0)
+const SLEEP_RECT := Rect2(822.0, 654.0, 88.0, 30.0)
 
 var _brake_mouse: bool = false
 var _brake_key: bool = false
@@ -107,6 +109,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif ke.keycode == KEY_E:
 				_do_eat()
 				get_viewport().set_input_as_handled()
+			elif ke.keycode == KEY_A:
+				TransitState.toggle_autopilot()
+				get_viewport().set_input_as_handled()
+			elif ke.keycode == KEY_Z:
+				TransitState.toggle_sleep()
+				get_viewport().set_input_as_handled()
 		return
 	
 	if event is InputEventMouseMotion and _dragging_gear:
@@ -129,6 +137,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var p: Vector2 = mb.position
 		if GEAR_BAR_RECT.has_point(p):
 			_dragging_gear = true
+			TransitState.autopilot_on = false
+			TransitState.is_sleeping = false
 			TransitState.set_gear(_gear_from_x(p.x))
 			get_viewport().set_input_as_handled()
 		elif VENT_RECT.has_point(p):
@@ -143,6 +153,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif SEEDS_HIT_RECT.has_point(p):
 			_do_eat()
+			get_viewport().set_input_as_handled()
+		elif AUTO_RECT.has_point(p):
+			TransitState.toggle_autopilot()
+			get_viewport().set_input_as_handled()
+		elif SLEEP_RECT.has_point(p):
+			TransitState.toggle_sleep()
 			get_viewport().set_input_as_handled()
 
 func _draw() -> void:
@@ -196,6 +212,9 @@ func _draw() -> void:
 	## vent and brake switch stuff, like ford explorer rocker swithc (nvm too difficult)
 	_draw_sill_switch(VENT_RECT, "vent [v]", TransitState.vent_open, Color(0.46, 0.62, 0.72), VENT_RECT.has_point(mouse_pos))
 	_draw_sill_switch(BRAKE_RECT, "brake [b]", TransitState.brake_held, crimson, BRAKE_RECT.has_point(mouse_pos))
+	_draw_sill_switch(AUTO_RECT, "auto [a]", TransitState.autopilot_on, Color(0.58, 0.78, 0.68), AUTO_RECT.has_point(mouse_pos))
+	var sleep_label := "wake [z]" if TransitState.is_sleeping else "nap [z]"
+	_draw_sill_switch(SLEEP_RECT, sleep_label, TransitState.is_sleeping, Color(0.66, 0.56, 0.84), SLEEP_RECT.has_point(mouse_pos))
 	
 	## engine temp stuff and gauge stuff for being awake focus
 	var temp_col := Color(0.54, 0.62, 0.70)
@@ -216,7 +235,7 @@ func _draw() -> void:
 	var awake_label := "awake"
 	if sleepy:
 		awake_col = crimson.lerp(Color(1.0, 0.62, 0.60), pulse)
-		awake_label = "awake [eat your... your... your 5 seeds, its not much okay?]"
+		awake_label = "awake [eat your... your 5 seeds, its not much okay?]"
 	
 	draw_string(font, Vector2(516.0, 688.0), awake_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, awake_col)
 	_draw_segmented_bar(Rect2(516.0, 693.0, 196.0, 7.0), TransitState.focus / 100.0, awake_col)

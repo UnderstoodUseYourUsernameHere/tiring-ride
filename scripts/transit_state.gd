@@ -38,6 +38,9 @@ var overheated: bool = false
 var engine_strain: float = 0.0
 var vent_open: bool = false
 var brake_held: bool = false
+var autopilot_on: bool = false
+var is_sleeping: bool = false
+var dream_blend: float = 0.0
 
 var course_bearing: float = 100.0
 var focus: float = 100.0
@@ -65,6 +68,13 @@ func _process(delta: float) -> void:
 	road_grade_degrees = lerpf(road_grade_degrees, target_grade_degrees, delta * 0.55)
 	var effective_fog: float = target_fog_density - (0.22 if fog_clear_timer > 0.0 else 0.0)
 	fog_density = lerpf(fog_density, clampf(effective_fog, 0.20, 0.95), delta * 0.4)
+	
+	dream_blend = lerpf(dream_blend, 1.0 if is_sleeping else 0.0, delta * 2.5)
+	if autopilot_on and not trip_complete and not trip_failed:
+		if road_grade_degrees > 2.5 or road_grade_degrees < -2.5:
+			set_gear(2)
+		else:
+			set_gear(3)
 	
 	var gear_base_speeds: Array[float] = [0.0, 11.0, 21.0, 33.0, 46.0]
 	var raw_speed: float = gear_base_speeds[current_gear]
@@ -140,21 +150,34 @@ func _process(delta: float) -> void:
 	if not trip_complete and not trip_failed:
 		night_seconds_left = maxf(0.0, night_seconds_left - delta)
 		if night_seconds_left <= 0.0:
+			is_sleeping = false
+			autopilot_on = false
 			trip_failed = true
 			post_banner("Reception of the Dawn off- Ahem, dawn broke and you ran out of fuel, sucks to suck bro", 15.0)
 			return
 		
 		var heavy_fog_pull: float = 1.45 if fog_density > 0.80 else 0.0
-		var drift_rate: float = 0.35 + fog_density * 0.55 * heavy_fog_pull
+		var sleep_drift: float = 0.55 if is_sleeping else 0.0
+		var drift_rate: float = 0.35 + fog_density * 0.55 + heavy_fog_pull + sleep_drift
 		course_bearing = maxf(0.0, course_bearing - drift_rate * delta)
-		var hypnosis_rate: float = 0.80 + (0.65 if current_phase == Phase.CALM_CRUISE else 0.35) * fog_density
-		focus = maxf(0.0, focus - hypnosis_rate * delta)
-		if focus <= 0.0:
-			focus = 22.0
-			course_bearing = maxf(0.0, course_bearing - 22.0)
-			current_speed *= 0.45
-			engine_strain = 1.0
-			post_banner("YOU DOZED OFFFFFF!!! LOSING SPEED, LOSING BEARING, LOSING MY MINDDDDD!")
+		if is_sleeping:
+			focus = minf(100.0, focus + 11.5 * delta)
+			if focus >= 100.0:
+				is_sleeping = false
+				post_banner("woke up refreshed")
+			elif overheated:
+				is_sleeping = false
+				post_banner("youre OVERHEATING, do something about it geniussssssss!")
+		else:
+			var hypnosis_rate: float = 0.80 + (0.65 if current_phase == Phase.CALM_CRUISE else 0.35) * fog_density
+			focus = maxf(0.0, focus - hypnosis_rate * delta)
+			if focus <= 0.0:
+				focus = 22.0
+				course_bearing = maxf(0.0, course_bearing - 22.0)
+				current_speed *= 0.45
+				engine_strain = 1.0
+				post_banner("YOU DOZED OFFFFFF!!! LOSING SPEED, LOSING BEARING, LOSING MY MINDDDDD!")
+		
 		var route_efficiency: float = lerpf(0.38, 1.0, course_bearing / 100.0)
 		distance_km = minf(TARGET_DISTANCE_KM, distance_km + (current_speed * 68.0 / 1000.0) * route_efficiency * delta)
 		time_of_night = clampf(1.0 - (night_seconds_left / NIGHT_DURATION_SECONDS), 0.0, 1.0)
@@ -165,13 +188,15 @@ func _process(delta: float) -> void:
 			post_banner("PASSED THE WAYSTATION ----- ONE(1) MORE POMEGRANATE ADDED")
 		
 		if distance_km >= TARGET_DISTANCE_KM:
+			is_sleeping = false
+			autopilot_on = false
 			trip_complete = true
 			post_banner("1,000 KM COMPLETE, ARRIVEEEEEDDDDDD!", 15.0)
 
 func set_phase(new_phase: Phase) -> void:
 	if current_phase == new_phase:
 		return
-	current_phase == new_phase
+	current_phase = new_phase
 	wind_intensity = 0.85 if current_phase == Phase.HIGH_ALERT else 0.2
 	alert_state_changed.emit(current_phase == Phase.HIGH_ALERT)
 
@@ -259,6 +284,9 @@ func restart_trip() -> void:
 	engine_heat = 15.0
 	last_heat_rate = 0.0
 	overheated = false
+	autopilot_on = false
+	is_sleeping = false
+	dream_blend = 0.0
 	engine_strain = 0.0
 	vent_open = false
 	brake_held = false
@@ -276,3 +304,34 @@ func restart_trip() -> void:
 	set_phase(Phase.CALM_CRUISE)
 	fog_density = 0.55
 	target_fog_density = 0.55
+
+func toggle_autopilot() -> void:
+	if trip_complete or trip_failed:
+		return
+	autopilot_on = not autopilot_on
+	if not autopilot_on and is_sleeping:
+		is_sleeping = false
+		post_banner("autopilot off -> woke up")
+	else:
+		post_banner("autopilot on" if autopilot_on else "clanker is off")
+
+func toggle_sleep() -> void:
+	if trip_complete or trip_failed:
+		return
+	if is_sleeping:
+		is_sleeping = false
+		post_banner("woke up")
+		return
+	if not autopilot_on:
+		post_banner("turn on autopilot [a] first")
+		return
+	is_sleeping = true
+	post_banner("zzzz... napping on autopilot")
+
+func grant_dream_seed() -> void:
+	if arils_left < 5:
+		arils_left += 1
+		post_banner("dream bonbus -> +1 seed, hedgehog queen is very happy")
+	else:
+		focus = minf(100.0, focus + 12.0)
+		post_banner("good dream -> resting faster")

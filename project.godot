@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="TiringRide"
-run/main_scene="uid://cx6tln3tsj8s"
+run/main_scene="uid://ufcl53eg3r4h"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

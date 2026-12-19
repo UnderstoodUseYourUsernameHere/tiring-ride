@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 		mat.set_shader_parameter("fog_density", TransitState.fog_density)
 		mat.set_shader_parameter("wind_scroll", wind_scroll_accum)
 		mat.set_shader_parameter("drowsiness", clampf((45.0 - TransitState.focus) / 45.0, 0.0, 1.0))
+		mat.set_shader_parameter("dream_amount", TransitState.dream_blend)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -39,12 +40,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_restart()
 		elif event.keycode == KEY_F1:
 			route_director.debug_jump_next_segment()
-		elif event.keycode == KEY_1 and event.keycode <= KEY_4:
+		elif event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			TransitState.set_gear(event.keycode - KEY_0)
 		elif event.keycode == KEY_UP:
 			TransitState.shift_gear(1)
+			TransitState.is_sleeping = false
+			TransitState.autopilot_on = false
 		elif event.keycode == KEY_DOWN:
 			TransitState.shift_gear(-1)
+			TransitState.is_sleeping = false
+			TransitState.autopilot_on = false
 
 func _restart() -> void:
 	TransitState.restart_trip()
