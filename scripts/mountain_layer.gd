@@ -150,15 +150,15 @@ func _draw() -> void:
 		0.92
 	)
 	var layer_color: Color = TransitState.FOREGROUND_ROCK_COLOR.lerp(
-		TransitState.SKY_HORIZON_COLOR,
+		TransitState.get_horizon_color(),
 		fog_factor
 	)
 	draw_colored_polygon(poly_pts, layer_color)
 	
-	var mist_top_y: float = base_y - amplitude * 0.30
+	var mist_top_y: float = base_y - amplitude * 0.06
 	var mist_bot_y: float = base_y + 28.0
 	var mist_alpha: float = clampf((1.0 - depth_ratio * 0.55) * TransitState.fog_density * 0.24, 0.0, 0.30)
-	var haze := TransitState.SKY_HORIZON_COLOR
+	var haze := TransitState.get_horizon_color()
 	draw_polygon(
 		PackedVector2Array([
 			Vector2(MIN_X, mist_top_y),

@@ -12,7 +12,10 @@ func _draw() -> void:
 	var fog: float = TransitState.fog_density
 	var zenith_col: Color = TransitState.SKY_ZENITH_COLOR.lerp(Color(0.09, 0.12, 0.17), dusk_factor)
 	var mid_col: Color = Color(0.16, 0.21, 0.28).lerp(TransitState.SKY_HORIZON_COLOR, fog * 0.42)
-	var horizon_col: Color = TransitState.SKY_HORIZON_COLOR.lerp(Color(0.46, 0.54, 0.62), fog * 0.35)
+	var horizon_col: Color = TransitState.get_horizon_color()
+	var dawn: float = smoothstep(0.70, 1.0, TransitState.time_of_night)
+	mid_col = mid_col.lerp(Color(0.30, 0.27, 0.37), dawn * 0.6)
+	zenith_col = zenith_col.lerp(Color(0.10, 0.13, 0.21), dawn * 0.5)
 	
 	var rect_top := Rect2(ORIGIN_OFFSET, Vector2(VIEW_WIDTH, VIEW_HEIGHT * 0.45))
 	var rect_bottom := Rect2(ORIGIN_OFFSET + Vector2(0.0, VIEW_HEIGHT * 0.45), Vector2(VIEW_WIDTH, VIEW_HEIGHT * 0.55))

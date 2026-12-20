@@ -91,6 +91,7 @@ func _draw() -> void:
 		0.0,
 		1.0
 	)
+	night_visibility *= 1.0 - smoothstep(0.80, 0.98, TransitState.time_of_night)
 	
 	for i in range(background_stars.size()):
 		var center: Vector2 = background_stars[i]

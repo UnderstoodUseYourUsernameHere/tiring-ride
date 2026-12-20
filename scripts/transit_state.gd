@@ -338,3 +338,8 @@ func grant_dream_seed() -> void:
 	else:
 		focus = minf(100.0, focus + 12.0)
 		post_banner("good dream -> resting faster")
+
+func get_horizon_color() -> Color:
+	var dawn: float = smoothstep(0.70, 1.0, time_of_night)
+	var col: Color = SKY_HORIZON_COLOR.lerp(Color(0.46, 0.54, 0.62), fog_density * 0.35)
+	return col.lerp(Color(0.74, 0.52, 0.45), dawn * 0.8)

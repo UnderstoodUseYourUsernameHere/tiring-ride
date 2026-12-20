@@ -33,6 +33,7 @@ func _process(delta: float) -> void:
 		mat.set_shader_parameter("wind_scroll", wind_scroll_accum)
 		mat.set_shader_parameter("drowsiness", clampf((45.0 - TransitState.focus) / 45.0, 0.0, 1.0))
 		mat.set_shader_parameter("dream_amount", TransitState.dream_blend)
+		mat.set_shader_parameter("haze_color", TransitState.get_horizon_color())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
