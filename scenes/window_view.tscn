@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://f1amrf3vrm2s" path="res://scripts/route_director.gd" id="9_llv3p"]
 [ext_resource type="Script" uid="uid://fir2gf3g7sr4" path="res://scripts/sill_controls.gd" id="11_4etbr"]
 [ext_resource type="Texture2D" uid="uid://cimxh4ysu3c4t" path="res://assets/images/pomegraanate.png" id="12_iuxvb"]
+[ext_resource type="Script" uid="uid://b6b3s7rivmyvr" path="res://scripts/debug_menu.gd" id="13_543uv"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
@@ -59,3 +60,6 @@ script = ExtResource("9_llv3p")
 script = ExtResource("11_4etbr")
 pomegranate_texture = ExtResource("12_iuxvb")
 aril_seed_texture = ExtResource("4_d5lgp")
+
+[node name="DebugMenu" type="Node2D" parent="." unique_id=242698443]
+script = ExtResource("13_543uv")

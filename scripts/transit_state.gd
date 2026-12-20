@@ -19,6 +19,8 @@ var night_seconds_left: float = NIGHT_DURATION_SECONDS
 var last_heat_rate: float = 0.0
 var trip_failed: bool = false
 var drive_started: bool = false
+var debug_open: bool = false
+var debug_freeze_clock: bool = false
 
 ## Cabin interior stuff
 var current_speed: float = 28.0
@@ -148,7 +150,8 @@ func _process(delta: float) -> void:
 		post_banner("ENGINE NO LONGER OVERHEATING AND COOLED DOWN")
 	
 	if not trip_complete and not trip_failed:
-		night_seconds_left = maxf(0.0, night_seconds_left - delta)
+		if not debug_freeze_clock:
+			night_seconds_left = maxf(0.0, night_seconds_left - delta)
 		if night_seconds_left <= 0.0:
 			is_sleeping = false
 			autopilot_on = false
