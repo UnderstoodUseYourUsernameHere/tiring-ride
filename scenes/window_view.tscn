@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://fir2gf3g7sr4" path="res://scripts/sill_controls.gd" id="11_4etbr"]
 [ext_resource type="Texture2D" uid="uid://cimxh4ysu3c4t" path="res://assets/images/pomegraanate.png" id="12_iuxvb"]
 [ext_resource type="Script" uid="uid://b6b3s7rivmyvr" path="res://scripts/debug_menu.gd" id="13_543uv"]
+[ext_resource type="Script" uid="uid://bfg221y2t8d1e" path="res://scripts/traffic.gd" id="14_7m283"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pspmk"]
 shader = ExtResource("4_lss3t")
@@ -63,3 +64,6 @@ aril_seed_texture = ExtResource("4_d5lgp")
 
 [node name="DebugMenu" type="Node2D" parent="." unique_id=242698443]
 script = ExtResource("13_543uv")
+
+[node name="Traffic" type="Node2D" parent="." unique_id=1104551632]
+script = ExtResource("14_7m283")

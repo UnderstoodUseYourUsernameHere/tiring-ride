@@ -2,6 +2,7 @@ extends Node
 
 signal alert_state_changed(is_alert: bool)
 signal gear_changed(new_gear: int)
+signal trip_restarted
 
 enum Phase { CALM_CRUISE, HIGH_ALERT }
 
@@ -307,6 +308,7 @@ func restart_trip() -> void:
 	set_phase(Phase.CALM_CRUISE)
 	fog_density = 0.55
 	target_fog_density = 0.55
+	trip_restarted.emit()
 
 func toggle_autopilot() -> void:
 	if trip_complete or trip_failed:
