@@ -45,7 +45,6 @@ Focus drains as you drive too, making you unable to focus and it jolts if it hit
 * A route forecast at the top, an inclinometer, and a clock that counts till dawn.
 * Two constellations you can trace with their own cooldowns and buffs.
 * Autopilot feature and a nap feature that restores your focus.
-* One-use docks with shops and random upgrade offers.
 * Oncoming traffic, only trucks and cars, that periodically pass by.
 * A dawn sky before 5:00.
 * Win/loss screen
